@@ -168,14 +168,17 @@ class CustomWindowWin32 extends CustomWindow {
     // Restore the native drop shadow. A 1px top margin is enough to re-enable
     // it and stays hidden behind opaque content. A negative ("sheet of
     // glass") margin must NOT be used: it bleeds the glass into the client
-    // and causes artifacts. Works on both Windows 10 and 11.
-    final margins = malloc<MARGINS>();
-    margins.ref.cxLeftWidth = 0;
-    margins.ref.cxRightWidth = 0;
-    margins.ref.cyTopHeight = 1;
-    margins.ref.cyBottomHeight = 0;
-    DwmExtendFrameIntoClientArea(hwnd, margins);
-    malloc.free(margins);
+    // and causes artifacts. Windows 10 only: Windows 11 keeps a real
+    // non-client frame (see WM_NCCALCSIZE), so DWM already draws the shadow.
+    if (!_isWindows11) {
+      final margins = malloc<MARGINS>();
+      margins.ref.cxLeftWidth = 0;
+      margins.ref.cxRightWidth = 0;
+      margins.ref.cyTopHeight = 1;
+      margins.ref.cyBottomHeight = 0;
+      DwmExtendFrameIntoClientArea(hwnd, margins);
+      malloc.free(margins);
+    }
   }
 
   final _dragExcludeRects = <BuildContext, Rect>{};
